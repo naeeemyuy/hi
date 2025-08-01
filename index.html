@@ -1,34 +1,45 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <title>Google Maps UI</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DARZE - হোমপেজ</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <header>DARZE</header>
+  <div class="products" id="productList"></div>
 
-  <!-- ✅ গুগল ম্যাপ -->
-  <div class="map-container">
-    <iframe
-      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3151.834140213273!2d144.9545553157483!3d-37.81720997975152!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6ad65d43f2cf1e99%3A0x5045675218ce6e0!2sMelbourne%20VIC%2C%20Australia!5e0!3m2!1sen!2sus!4v1656655555555"
-      allowfullscreen=""
-      loading="lazy"
-      referrerpolicy="no-referrer-when-downgrade"
-    ></iframe>
-  </div>
+  <script type="module">
+    import { ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { db } from './firebase-config.js';
 
-  <!-- ✅ ইনপুট ও বাটন -->
-  <div class="overlay">
-    <div class="search-bar">
-      <div>What's your area?</div>
-      <input type="text" value="40.333453, -102.437074">
-    </div>
-    <button class="google-btn">
-      <img class="google-logo" src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg" alt="Google logo">
-      Continue with Google
-    </button>
-  </div>
+    const productList = document.getElementById("productList");
+    const productsRef = ref(db, "products/");
 
+    onValue(productsRef, (snapshot) => {
+      productList.innerHTML = "";
+      snapshot.forEach(child => {
+        const product = child.val();
+        const div = document.createElement("div");
+        div.className = "product-card";
+        div.innerHTML = \`
+          <img src="\${product.image}" alt="\${product.name}" />
+          <h4>\${product.name}</h4>
+          <p>৳\${product.price}</p>
+          <button onclick="addToCart('\${child.key}', \${JSON.stringify(product).replace(/"/g, '&quot;')})">Add to Cart</button>
+        \`;
+        productList.appendChild(div);
+      });
+    });
+
+    window.addToCart = function(id, product) {
+      let cart = JSON.parse(localStorage.getItem("cart")) || {};
+      cart[id] = product;
+      localStorage.setItem("cart", JSON.stringify(cart));
+      alert("Cart এ যোগ হয়েছে!");
+    }
+  </script>
 </body>
 </html>
